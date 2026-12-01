@@ -16,6 +16,6 @@
 - [x] **2.4.** Implementar l'ordre `complete --id` reutilitzant l'actualització pel mateix identificador. Requisits RF-10 i RF-11. Escenaris GS-09 i GS-10 (`complete`). Depèn de la 2.3.
 - [x] **2.5.** Mostrar la data límit i l'avís corresponent a `list` amb una sola data local de referència. Requisits RF-12 a RF-15. Escenari GS-12. Depèn de la 2.1.
 - [x] **2.6.** Afegir les proves d'alta amb data límit i d'alta rebutjada per data incorrecta a `test/test_sprint_2.py`. Requisits RF-05 a RF-07. Escenaris GS-05 i GS-06 (`add`). Depèn de la 2.2.
-- [ ] **2.7.** Afegir les proves d'edició i finalització a `test/test_sprint_2.py`. Requisits RF-05 i RF-07 a RF-11. Escenaris GS-06 (`edit`) i GS-07 a GS-11. Depèn de la 2.4 i la 2.6.
+- [x] **2.7.** Afegir les proves d'edició i finalització a `test/test_sprint_2.py`. Requisits RF-05 i RF-07 a RF-11. Escenaris GS-06 (`edit`) i GS-07 a GS-11. Depèn de la 2.4 i la 2.6.
 - [ ] **2.8.** Afegir les proves dels avisos del llistat amb un dia de referència fix a `test/test_sprint_2.py`. Requisits RF-12 a RF-15. Escenari GS-12. Depèn de la 2.5 i la 2.7.
 - [ ] **2.9.** Validar els sprints 1 i 2 dins del contenidor amb `python3 -m pytest test`. Requisits RF-01 a RF-15. Escenaris GS-01 a GS-12. Depèn de la 2.8.
