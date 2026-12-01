@@ -1,11 +1,37 @@
-# Instruccions per a OpenCode
+# AGENTS.md — Directives per a OpenCode
 
-- Prioritza sempre les restriccions estructurals definides a `SPECIFICATION.md`.
-- Fase 1: Llegeix l'especificació i genera `test_exemple_consola.py` per poder després validar la correctesa del programa generat.
-- Fase 2: Crea el programa `exemple_consola.py` per poder satisfer `test_exemple_consola.py`.
-- Bucle d'execució : Executa `python3 test_exemple_consola.py`. Si falla, llegeix els registres del terminal i modifica apropiadament el codi.
-- LÍMIT DE SEGURETAT: Si les proves fallen després d'un màxim de **3 bucles de depuració**, ATURA immediatament i espera noves instruccions.
+## Entorn i tecnologia
 
+- Executa les comandes des de l'arrel del projecte dins del contenidor Docker.
+- Fes servir Python 3.11 o posterior i la biblioteca estàndard.
+- Implementa una interfície de línia d'ordres amb `argparse` o `cmd`.
+- Desa les tasques a `data/tasks.json` en format JSON.
+- Fes servir `pytest` per a les proves.
 
+## Comandes de desenvolupament
 
+- Executa l'aplicació amb `python3 src/tasks_app.py`.
+- Executa totes les proves amb `python3 -m pytest test`.
+- Executa les proves d'integració amb `python3 -m pytest test/test_tasks_app.py`.
 
+## Convencions de codi
+
+- Segueix PEP 8 i mantén els noms i comentaris en català.
+- Desa els fitxers de text en UTF-8.
+- Pren `SPECIFICATIONS.md` com a referència funcional de Tasks_app.
+
+## Gestió de les tasques
+
+1. Llegeix `SPECIFICATIONS.md` i `TASKS.md` i identifica la primera tasca pendent amb les dependències resoltes.
+2. Canvia la casella de la tasca de `[ ]` a `[/]` abans de començar.
+3. Executa una sola tasca per torn i limita els canvis als fitxers necessaris per completar-la.
+4. Verifica el resultat amb els requisits i escenaris aplicables a la tasca actual.
+5. Canvia la casella a `[x]` quan hagis fet i verificat la tasca.
+6. Informa dels fitxers canviats i les verificacions fetes. Atura't i espera la revisió abans de continuar.
+
+## Límits de desenvolupament
+
+- Respecta l'abast del sprint i les decisions de `SPECIFICATIONS.md`.
+- Mantén la configuració del contenidor i les dependències establertes.
+- Utilitza dades d'exemple per a les proves i evita desar secrets al repositori.
+- Deixa els commits a càrrec de la persona que revisa els canvis.
