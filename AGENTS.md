@@ -20,6 +20,13 @@
 - Desa els fitxers de text en UTF-8.
 - Pren `SPECIFICATIONS.md` com a referència funcional de Tasks_app.
 
+## Dates i persistència
+
+- Mantén la compatibilitat amb els registres del Sprint 1 quan afegeixis la data límit opcional.
+- Reutilitza la mateixa validació de dates per a `add` i `edit`.
+- Avalua els avisos del llistat amb una sola data local de referència per execució.
+- Fixa el dia de referència a les proves de caducitat i urgència i treballa amb còpies temporals del registre.
+
 ## Gestió de les tasques
 
 1. Llegeix `SPECIFICATIONS.md` i `TASKS.md` i identifica la primera tasca pendent amb les dependències resoltes.

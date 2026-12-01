@@ -7,3 +7,15 @@
 - [x] **1.3.** Implementar `add` i `list` a `src/tasks_app.py`, inclosa la inicialització del registre si falta. Requisits RF-01 a RF-04. Depèn de l'1.2.
 - [x] **1.4.** Implementar les proves d'integració dels escenaris GS-01 a GS-04 a `test/test_tasks_app.py`. Requisits RF-01 a RF-04. Depèn de l'1.3.
 - [x] **1.5.** Validar el sprint dins del contenidor amb `python3 -m pytest test`. Escenaris GS-01 a GS-04. Depèn de l'1.4.
+
+## Sprint 2 — Dates límit, edició i finalització de tasques
+
+- [ ] **2.1.** Afegir la data límit opcional al model `Task` i adaptar la lectura i l'escriptura del registre als formats dels sprints 1 i 2. Requisit RF-05. Depèn de l'1.5.
+- [ ] **2.2.** Acceptar i validar `--due` a `add`, i desar la data límit de la nova tasca. Requisits RF-06 i RF-07. Escenaris GS-05 i GS-06 (`add`). Depèn de la 2.1.
+- [ ] **2.3.** Implementar l'ordre `edit --id` amb actualització parcial i validació d'opcions, data i ID. Requisits RF-05 i RF-07 a RF-09, i RF-11. Escenaris GS-06 i GS-10 (`edit`), GS-07, GS-08 i GS-11. Depèn de la 2.2.
+- [ ] **2.4.** Implementar l'ordre `complete --id` reutilitzant l'actualització pel mateix identificador. Requisits RF-10 i RF-11. Escenaris GS-09 i GS-10 (`complete`). Depèn de la 2.3.
+- [ ] **2.5.** Mostrar la data límit i l'avís corresponent a `list` amb una sola data local de referència. Requisits RF-12 a RF-15. Escenari GS-12. Depèn de la 2.1.
+- [ ] **2.6.** Afegir les proves d'alta amb data límit i d'alta rebutjada per data incorrecta a `test/test_sprint_2.py`. Requisits RF-05 a RF-07. Escenaris GS-05 i GS-06 (`add`). Depèn de la 2.2.
+- [ ] **2.7.** Afegir les proves d'edició i finalització a `test/test_sprint_2.py`. Requisits RF-05 i RF-07 a RF-11. Escenaris GS-06 (`edit`) i GS-07 a GS-11. Depèn de la 2.4 i la 2.6.
+- [ ] **2.8.** Afegir les proves dels avisos del llistat amb un dia de referència fix a `test/test_sprint_2.py`. Requisits RF-12 a RF-15. Escenari GS-12. Depèn de la 2.5 i la 2.7.
+- [ ] **2.9.** Validar els sprints 1 i 2 dins del contenidor amb `python3 -m pytest test`. Requisits RF-01 a RF-15. Escenaris GS-01 a GS-12. Depèn de la 2.8.
