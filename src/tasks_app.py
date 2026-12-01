@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 from contextlib import contextmanager
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -67,6 +68,26 @@ def _llegeix(fitxer):
     return [Task.des_de_registre(registre) for registre in dades]
 
 
+class IdNoTrobat(Exception):
+    def __init__(self, id_tasca):
+        super().__init__(id_tasca)
+        self.id_tasca = id_tasca
+
+
+def _actualitza(id_tasca, **canvis):
+    with _bloqueig(FITXER.parent):
+        if not FITXER.exists():
+            raise IdNoTrobat(id_tasca)
+        tasques = _llegeix(FITXER)
+        for index, tasca in enumerate(tasques):
+            if tasca.id == id_tasca:
+                actualitzada = replace(tasca, **canvis)
+                tasques[index] = actualitzada
+                _escriu(FITXER, tasques)
+                return actualitzada
+        raise IdNoTrobat(id_tasca)
+
+
 def _afegeix(titol, assignatura, data_limit=None):
     with _bloqueig(FITXER.parent):
         tasques = _llegeix(FITXER)
@@ -74,6 +95,26 @@ def _afegeix(titol, assignatura, data_limit=None):
         tasca = Task(nou_id, titol, assignatura, data_limit=data_limit)
         _escriu(FITXER, tasques + [tasca])
         print(f"Tasca [ID: {nou_id}] creada amb èxit")
+
+
+def _canvis_edicio(arguments):
+    canvis = {}
+    if arguments.title is not None:
+        canvis["titol"] = arguments.title
+    if arguments.subject is not None:
+        canvis["assignatura"] = arguments.subject
+    if arguments.status is not None:
+        canvis["estat"] = arguments.status
+    if arguments.due is not None:
+        canvis["data_limit"] = arguments.due
+    if arguments.clear_due:
+        canvis["data_limit"] = None
+    return canvis
+
+
+def _edita(id_tasca, **canvis):
+    tasca = _actualitza(id_tasca, **canvis)
+    print(f"Tasca [ID: {tasca.id}] actualitzada.")
 
 
 def _llista():
@@ -98,6 +139,15 @@ def main(argv=None):
     afegir.add_argument("--subject", required=True)
     afegir.add_argument("--due", type=_data_iso, metavar=FORMAT_DATA)
 
+    editar = ordres.add_parser("edit")
+    editar.add_argument("--id", type=int, required=True)
+    editar.add_argument("--title")
+    editar.add_argument("--subject")
+    editar.add_argument("--status", choices=["pendent", "completada"])
+    limits = editar.add_mutually_exclusive_group()
+    limits.add_argument("--due", type=_data_iso, metavar=FORMAT_DATA)
+    limits.add_argument("--clear-due", action="store_true")
+
     ordres.add_parser("list")
 
     arguments = analitzador.parse_args(argv)
@@ -105,8 +155,23 @@ def main(argv=None):
     try:
         if arguments.ordre == "add":
             _afegeix(arguments.title, arguments.subject, arguments.due)
+        elif arguments.ordre == "edit":
+            canvis = _canvis_edicio(arguments)
+            if not canvis:
+                print(
+                    "Cal indicar almenys una opció per editar la tasca.",
+                    file=sys.stderr,
+                )
+                return 1
+            _edita(arguments.id, **canvis)
         else:
             _llista()
+    except IdNoTrobat as error:
+        print(
+            f"No s'ha trobat cap tasca amb l'ID {error.id_tasca}.",
+            file=sys.stderr,
+        )
+        return 1
     except (OSError, ValueError, KeyError, TypeError):
         print(
             "No s'ha pogut llegir o escriure el registre de tasques.",
