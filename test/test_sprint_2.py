@@ -1,7 +1,9 @@
 import json
+from datetime import date
 
 import pytest
 
+from src import tasks_app
 from test_tasks_app import desa_tasques, executa, projecte
 
 
@@ -267,3 +269,66 @@ def test_gs11_rebutjar_edicio_sense_canvis_o_incompatible(
     for fragment in fragments:
         assert fragment in resultat.stderr
     assert fitxer.read_bytes() == bytes_originals
+
+
+@pytest.mark.parametrize(
+    "estat, data_limit, linia",
+    [
+        (
+            "pendent",
+            "2027-01-14",
+            "[1] Pràctica (RS) - estat: pendent - data límit: 2027-01-14 [CADUCADA]",
+        ),
+        (
+            "pendent",
+            "2027-01-15",
+            "[1] Pràctica (RS) - estat: pendent - data límit: 2027-01-15 [URGENT]",
+        ),
+        (
+            "pendent",
+            "2027-01-21",
+            "[1] Pràctica (RS) - estat: pendent - data límit: 2027-01-21 [URGENT]",
+        ),
+        (
+            "pendent",
+            "2027-01-22",
+            "[1] Pràctica (RS) - estat: pendent - data límit: 2027-01-22",
+        ),
+        ("pendent", None, "[1] Pràctica (RS) - estat: pendent"),
+        (
+            "completada",
+            "2027-01-14",
+            "[1] Pràctica (RS) - estat: completada - data límit: 2027-01-14",
+        ),
+        (
+            "completada",
+            "2027-01-15",
+            "[1] Pràctica (RS) - estat: completada - data límit: 2027-01-15",
+        ),
+    ],
+)
+def test_gs12_avis_del_llistat_amb_data_de_referencia_fixa(
+    projecte, monkeypatch, capsys, estat, data_limit, linia
+):
+    tasca = {
+        "id": 1,
+        "titol": "Pràctica",
+        "assignatura": "RS",
+        "estat": estat,
+    }
+    if data_limit is not None:
+        tasca["data_limit"] = data_limit
+    fitxer = desa_tasques(projecte, [tasca])
+
+    class DataFixa(date):
+        @classmethod
+        def today(cls):
+            return date(2027, 1, 15)
+
+    monkeypatch.setattr(tasks_app, "FITXER", fitxer)
+    monkeypatch.setattr(tasks_app, "date", DataFixa)
+
+    resultat = tasks_app.main(["list"])
+
+    assert resultat == 0
+    assert capsys.readouterr().out == linia + "\n"
