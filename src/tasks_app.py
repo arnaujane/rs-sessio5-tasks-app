@@ -82,8 +82,9 @@ def _actualitza(id_tasca, **canvis):
         for index, tasca in enumerate(tasques):
             if tasca.id == id_tasca:
                 actualitzada = replace(tasca, **canvis)
-                tasques[index] = actualitzada
-                _escriu(FITXER, tasques)
+                if actualitzada != tasca:
+                    tasques[index] = actualitzada
+                    _escriu(FITXER, tasques)
                 return actualitzada
         raise IdNoTrobat(id_tasca)
 
@@ -117,6 +118,11 @@ def _edita(id_tasca, **canvis):
     print(f"Tasca [ID: {tasca.id}] actualitzada.")
 
 
+def _completa(id_tasca):
+    tasca = _actualitza(id_tasca, estat="completada")
+    print(f"Tasca [ID: {tasca.id}] completada.")
+
+
 def _llista():
     with _bloqueig(FITXER.parent):
         tasques = _llegeix(FITXER)
@@ -148,6 +154,9 @@ def main(argv=None):
     limits.add_argument("--due", type=_data_iso, metavar=FORMAT_DATA)
     limits.add_argument("--clear-due", action="store_true")
 
+    completar = ordres.add_parser("complete")
+    completar.add_argument("--id", type=int, required=True)
+
     ordres.add_parser("list")
 
     arguments = analitzador.parse_args(argv)
@@ -164,6 +173,8 @@ def main(argv=None):
                 )
                 return 1
             _edita(arguments.id, **canvis)
+        elif arguments.ordre == "complete":
+            _completa(arguments.id)
         else:
             _llista()
     except IdNoTrobat as error:
