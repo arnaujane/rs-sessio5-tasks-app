@@ -123,17 +123,32 @@ def _completa(id_tasca):
     print(f"Tasca [ID: {tasca.id}] completada.")
 
 
+def _avis(tasca, referencia):
+    if tasca.estat != "pendent" or tasca.data_limit is None:
+        return ""
+    if tasca.data_limit < referencia:
+        return " [CADUCADA]"
+    if (tasca.data_limit - referencia).days <= 6:
+        return " [URGENT]"
+    return ""
+
+
 def _llista():
     with _bloqueig(FITXER.parent):
         tasques = _llegeix(FITXER)
     if not tasques:
         print("Registre de tasques buit.")
         return
+    referencia = date.today()
     for tasca in tasques:
-        print(
+        linia = (
             f"[{tasca.id}] {tasca.titol} ({tasca.assignatura}) "
             f"- estat: {tasca.estat}"
         )
+        if tasca.data_limit is not None:
+            linia += f" - data límit: {tasca.data_limit.isoformat()}"
+        linia += _avis(tasca, referencia)
+        print(linia)
 
 
 def main(argv=None):
