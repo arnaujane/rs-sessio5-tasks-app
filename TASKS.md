@@ -11,7 +11,7 @@
 ## Sprint 2 — Dates límit, edició i finalització de tasques
 
 - [x] **2.1.** Afegir la data límit opcional al model `Task` i adaptar la lectura i l'escriptura del registre als formats dels sprints 1 i 2. Requisit RF-05. Depèn de l'1.5.
-- [ ] **2.2.** Acceptar i validar `--due` a `add`, i desar la data límit de la nova tasca. Requisits RF-06 i RF-07. Escenaris GS-05 i GS-06 (`add`). Depèn de la 2.1.
+- [x] **2.2.** Acceptar i validar `--due` a `add`, i desar la data límit de la nova tasca. Requisits RF-06 i RF-07. Escenaris GS-05 i GS-06 (`add`). Depèn de la 2.1.
 - [ ] **2.3.** Implementar l'ordre `edit --id` amb actualització parcial i validació d'opcions, data i ID. Requisits RF-05 i RF-07 a RF-09, i RF-11. Escenaris GS-06 i GS-10 (`edit`), GS-07, GS-08 i GS-11. Depèn de la 2.2.
 - [ ] **2.4.** Implementar l'ordre `complete --id` reutilitzant l'actualització pel mateix identificador. Requisits RF-10 i RF-11. Escenaris GS-09 i GS-10 (`complete`). Depèn de la 2.3.
 - [ ] **2.5.** Mostrar la data límit i l'avís corresponent a `list` amb una sola data local de referència. Requisits RF-12 a RF-15. Escenari GS-12. Depèn de la 2.1.

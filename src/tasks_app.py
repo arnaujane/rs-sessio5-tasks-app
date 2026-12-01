@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 
 try:
@@ -14,6 +15,19 @@ except ImportError:
 
 ARREL = Path(__file__).resolve().parent.parent
 FITXER = ARREL / "data" / "tasks.json"
+FORMAT_DATA = "YYYY-MM-DD"
+
+
+def _data_iso(valor):
+    try:
+        data = date.fromisoformat(valor)
+    except ValueError:
+        data = None
+    if data is None or data.isoformat() != valor:
+        raise argparse.ArgumentTypeError(
+            f"la data ha de ser vàlida i tenir el format {FORMAT_DATA}"
+        )
+    return data
 
 
 @contextmanager
@@ -53,11 +67,11 @@ def _llegeix(fitxer):
     return [Task.des_de_registre(registre) for registre in dades]
 
 
-def _afegeix(titol, assignatura):
+def _afegeix(titol, assignatura, data_limit=None):
     with _bloqueig(FITXER.parent):
         tasques = _llegeix(FITXER)
         nou_id = max((tasca.id for tasca in tasques), default=0) + 1
-        tasca = Task(nou_id, titol, assignatura)
+        tasca = Task(nou_id, titol, assignatura, data_limit=data_limit)
         _escriu(FITXER, tasques + [tasca])
         print(f"Tasca [ID: {nou_id}] creada amb èxit")
 
@@ -82,6 +96,7 @@ def main(argv=None):
     afegir = ordres.add_parser("add")
     afegir.add_argument("--title", required=True)
     afegir.add_argument("--subject", required=True)
+    afegir.add_argument("--due", type=_data_iso, metavar=FORMAT_DATA)
 
     ordres.add_parser("list")
 
@@ -89,7 +104,7 @@ def main(argv=None):
 
     try:
         if arguments.ordre == "add":
-            _afegeix(arguments.title, arguments.subject)
+            _afegeix(arguments.title, arguments.subject, arguments.due)
         else:
             _llista()
     except (OSError, ValueError, KeyError, TypeError):
