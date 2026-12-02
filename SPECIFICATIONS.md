@@ -190,3 +190,103 @@ Feature: Dates límit, edició i finalització de tasques
       | completada | 2027-01-14 | [1] Pràctica (RS) - estat: completada - data límit: 2027-01-14           |
       | completada | 2027-01-15 | [1] Pràctica (RS) - estat: completada - data límit: 2027-01-15           |
 ```
+
+## Sprint 3 — Resum i filtres del llistat (v3.0)
+
+Aquest increment afegeix el resum global i dos filtres a `list`. El format de cada tasca i les regles dels avisos del Sprint 2 continuen vigents.
+
+### Històries d'usuari
+
+- **US-07.** Com a estudiant, vull consultar un resum del registre per tal de saber quantes tasques tinc en cada estat de seguiment.
+- **US-08.** Com a estudiant, vull llistar les tasques d'una assignatura per tal de centrar-me en la seva feina.
+- **US-09.** Com a estudiant, vull cercar una paraula clau al títol per tal de trobar les tasques relacionades.
+
+### Requisits funcionals
+
+- **RF-16 (US-07).** Quan l'estudiant executa `list --summary`, el sistema Tasks_app ha de mostrar cinc línies amb els recomptes del registre, en l'ordre `Total`, `Pendents`, `Completades`, `Caducades` i `Urgents`. Ha de comptar les caducades i urgents entre les pendents amb les regles RF-13 a RF-15 i una sola data local de referència. Si el registre és buit, ha de mostrar zero per a cada recompte.
+- **RF-17 (US-08).** Quan l'estudiant executa `list --subject <assignatura>`, el sistema Tasks_app ha de mostrar les tasques amb una assignatura igual al valor indicat, ignorant diferències de majúscules i minúscules.
+- **RF-18 (US-09).** Quan l'estudiant executa `list --keyword <text>`, el sistema Tasks_app ha de mostrar les tasques amb el text indicat inclòs al títol, ignorant diferències de majúscules i minúscules.
+- **RF-19 (US-08, US-09).** Si l'estudiant combina els dos filtres, el sistema Tasks_app ha de mostrar només les tasques que compleixin tots dos criteris. El llistat filtrat ha de conservar l'ordre del registre i el format de la versió 2.0.
+- **RF-20 (US-08, US-09).** Si l'estudiant aplica un filtre i cap tasca hi coincideix, el sistema Tasks_app ha de mostrar `Cap tasca coincideix amb els filtres.`.
+- **RF-21 (US-07, US-08, US-09).** Si l'estudiant combina `--summary` amb `--subject` o `--keyword`, el sistema Tasks_app ha de rebutjar l'ordre amb un missatge a la sortida d'errors i un codi diferent de zero, preservant el registre.
+
+Els filtres comparen el text Unicode conservant els accents. El resum és sempre global.
+
+### Criteris d'acceptació
+
+```gherkin
+Feature: Resum i filtres de tasques
+
+  @GS-13 @RF-16
+  Scenario: Comptar les tasques i els avisos del registre
+    Given la data local del sistema és 2027-01-15
+    And el registre conté cinc tasques amb les dades següents
+      | id | títol            | assignatura | estat      | data límit |
+      | 1  | Primer exercici  | RS          | pendent    | 2027-01-14 |
+      | 2  | Segon exercici   | RS          | pendent    | 2027-01-15 |
+      | 3  | Examen           | SO          | pendent    | 2027-01-22 |
+      | 4  | Lectura          | SO          | pendent    | sense data |
+      | 5  | Pràctica antiga  | RS          | completada | 2027-01-14 |
+    When l'estudiant executa "list --summary"
+    Then el sistema mostra
+      """
+      Total: 5
+      Pendents: 4
+      Completades: 1
+      Caducades: 1
+      Urgents: 1
+      """
+
+  @GS-14 @RF-16
+  Scenario: Mostrar el resum d'un registre buit
+    Given un registre buit
+    When l'estudiant executa "list --summary"
+    Then el sistema mostra
+      """
+      Total: 0
+      Pendents: 0
+      Completades: 0
+      Caducades: 0
+      Urgents: 0
+      """
+
+  @GS-15 @RF-17 @RF-18 @RF-19 @RF-20
+  Scenario Outline: Filtrar el registre amb els criteris demanats
+    Given un registre amb les tasques següents en aquest ordre
+      | id | títol          | assignatura | estat      |
+      | 1  | Examen parcial | RS          | pendent    |
+      | 2  | Repàs examen   | SO          | completada |
+      | 3  | Pràctica       | RS          | pendent    |
+      | 4  | Problemes      | RSB         | pendent    |
+    When l'estudiant executa "<ordre>"
+    Then el sistema mostra les línies corresponents als IDs "<ids>" en aquest ordre
+    And quan el resultat és "cap", el sistema mostra "Cap tasca coincideix amb els filtres."
+
+    Examples:
+      | ordre                               | ids |
+      | list --subject rs                   | 1,3 |
+      | list --keyword EXAMEN               | 1,2 |
+      | list --subject rs --keyword EXAMEN  | 1   |
+      | list --keyword pràc                 | 3   |
+      | list --keyword prac                 | cap |
+      | list --subject ALT                  | cap |
+      | list --keyword Projecte             | cap |
+
+  @GS-16 @RF-20
+  Scenario: Filtrar un registre buit
+    Given un registre buit
+    When l'estudiant executa "list --subject RS"
+    Then el sistema mostra "Cap tasca coincideix amb els filtres."
+
+  @GS-17 @RF-21
+  Scenario Outline: Rebutjar la combinació de resum i filtre
+    Given un registre amb una tasca
+    When l'estudiant executa "<ordre>"
+    Then el sistema indica que el resum global és incompatible amb els filtres i retorna un codi diferent de zero
+    And el registre conserva el seu contingut original
+
+    Examples:
+      | ordre                         |
+      | list --summary --subject RS   |
+      | list --summary --keyword ús   |
+```

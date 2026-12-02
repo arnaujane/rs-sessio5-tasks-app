@@ -19,3 +19,11 @@
 - [x] **2.7.** Afegir les proves d'edició i finalització a `test/test_sprint_2.py`. Requisits RF-05 i RF-07 a RF-11. Escenaris GS-06 (`edit`) i GS-07 a GS-11. Depèn de la 2.4 i la 2.6.
 - [x] **2.8.** Afegir les proves dels avisos del llistat amb un dia de referència fix a `test/test_sprint_2.py`. Requisits RF-12 a RF-15. Escenari GS-12. Depèn de la 2.5 i la 2.7.
 - [x] **2.9.** Validar els sprints 1 i 2 dins del contenidor amb `python3 -m pytest test`. Requisits RF-01 a RF-15. Escenaris GS-01 a GS-12. Depèn de la 2.8.
+
+## Sprint 3 — Resum i filtres del llistat
+
+- [ ] **3.1.** Implementar el resum global `list --summary` i reutilitzar la classificació de terminis del Sprint 2. Requisit RF-16. Escenaris GS-13 i GS-14. Depèn de la 2.9.
+- [ ] **3.2.** Implementar `list --subject`, la resposta quan no hi ha coincidències i la incompatibilitat amb el resum. Requisits RF-17, RF-20 i RF-21. Escenaris GS-15 a GS-17 (assignatura). Depèn de la 3.1.
+- [ ] **3.3.** Implementar `list --keyword` i combinar els dos filtres mantenint l'ordre i el format del llistat. Requisits RF-18 a RF-21. Escenaris GS-15 i GS-17 (paraula clau). Depèn de la 3.2.
+- [ ] **3.4.** Implementar les proves de resum i filtres a `test/test_sprint_3.py`. Requisits RF-16 a RF-21. Escenaris GS-13 a GS-17. Depèn de la 3.3.
+- [ ] **3.5.** Validar els tres sprints al contenidor amb `python3 -m pytest test`. Escenaris GS-01 a GS-17. Depèn de la 3.4.
