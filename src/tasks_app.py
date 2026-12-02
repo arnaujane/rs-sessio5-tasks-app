@@ -159,21 +159,24 @@ def _resum(tasques, referencia):
     print(f"Urgents: {urgents}")
 
 
-def _llista(resum=False, assignatura=None):
+def _llista(resum=False, assignatura=None, paraula_clau=None):
     with _bloqueig(FITXER.parent):
         tasques = _llegeix(FITXER)
     referencia = date.today()
     if resum:
         _resum(tasques, referencia)
         return
-    filtra = assignatura is not None
-    if filtra:
+    filtra = assignatura is not None or paraula_clau is not None
+    if assignatura is not None:
         objectiu = assignatura.casefold()
         tasques = [
             tasca
             for tasca in tasques
             if tasca.assignatura.casefold() == objectiu
         ]
+    if paraula_clau is not None:
+        cerca = paraula_clau.casefold()
+        tasques = [tasca for tasca in tasques if cerca in tasca.titol.casefold()]
     if not tasques:
         if filtra:
             print("Cap tasca coincideix amb els filtres.")
@@ -215,13 +218,14 @@ def main(argv=None):
     llistat = ordres.add_parser("list")
     llistat.add_argument("--summary", action="store_true")
     llistat.add_argument("--subject")
+    llistat.add_argument("--keyword")
 
     arguments = analitzador.parse_args(argv)
 
     if (
         arguments.ordre == "list"
         and arguments.summary
-        and arguments.subject is not None
+        and (arguments.subject is not None or arguments.keyword is not None)
     ):
         print(
             "El resum global és incompatible amb els filtres.",
@@ -244,7 +248,7 @@ def main(argv=None):
         elif arguments.ordre == "complete":
             _completa(arguments.id)
         else:
-            _llista(arguments.summary, arguments.subject)
+            _llista(arguments.summary, arguments.subject, arguments.keyword)
     except IdNoTrobat as error:
         print(
             f"No s'ha trobat cap tasca amb l'ID {error.id_tasca}.",
