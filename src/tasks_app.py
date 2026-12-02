@@ -123,23 +123,52 @@ def _completa(id_tasca):
     print(f"Tasca [ID: {tasca.id}] completada.")
 
 
-def _avis(tasca, referencia):
+def _termini(tasca, referencia):
     if tasca.estat != "pendent" or tasca.data_limit is None:
-        return ""
+        return None
     if tasca.data_limit < referencia:
-        return " [CADUCADA]"
+        return "caducada"
     if (tasca.data_limit - referencia).days <= 6:
+        return "urgent"
+    return None
+
+
+def _avis(tasca, referencia):
+    termini = _termini(tasca, referencia)
+    if termini == "caducada":
+        return " [CADUCADA]"
+    if termini == "urgent":
         return " [URGENT]"
     return ""
 
 
-def _llista():
+def _resum(tasques, referencia):
+    total = len(tasques)
+    pendents = sum(1 for tasca in tasques if tasca.estat == "pendent")
+    completades = sum(1 for tasca in tasques if tasca.estat == "completada")
+    caducades = sum(
+        1 for tasca in tasques if _termini(tasca, referencia) == "caducada"
+    )
+    urgents = sum(
+        1 for tasca in tasques if _termini(tasca, referencia) == "urgent"
+    )
+    print(f"Total: {total}")
+    print(f"Pendents: {pendents}")
+    print(f"Completades: {completades}")
+    print(f"Caducades: {caducades}")
+    print(f"Urgents: {urgents}")
+
+
+def _llista(resum=False):
     with _bloqueig(FITXER.parent):
         tasques = _llegeix(FITXER)
+    referencia = date.today()
+    if resum:
+        _resum(tasques, referencia)
+        return
     if not tasques:
         print("Registre de tasques buit.")
         return
-    referencia = date.today()
     for tasca in tasques:
         linia = (
             f"[{tasca.id}] {tasca.titol} ({tasca.assignatura}) "
@@ -172,7 +201,7 @@ def main(argv=None):
     completar = ordres.add_parser("complete")
     completar.add_argument("--id", type=int, required=True)
 
-    ordres.add_parser("list")
+    ordres.add_parser("list").add_argument("--summary", action="store_true")
 
     arguments = analitzador.parse_args(argv)
 
@@ -191,7 +220,7 @@ def main(argv=None):
         elif arguments.ordre == "complete":
             _completa(arguments.id)
         else:
-            _llista()
+            _llista(arguments.summary)
     except IdNoTrobat as error:
         print(
             f"No s'ha trobat cap tasca amb l'ID {error.id_tasca}.",

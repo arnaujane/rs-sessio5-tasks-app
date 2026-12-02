@@ -22,7 +22,7 @@
 
 ## Sprint 3 — Resum i filtres del llistat
 
-- [ ] **3.1.** Implementar el resum global `list --summary` i reutilitzar la classificació de terminis del Sprint 2. Requisit RF-16. Escenaris GS-13 i GS-14. Depèn de la 2.9.
+- [x] **3.1.** Implementar el resum global `list --summary` i reutilitzar la classificació de terminis del Sprint 2. Requisit RF-16. Escenaris GS-13 i GS-14. Depèn de la 2.9.
 - [ ] **3.2.** Implementar `list --subject`, la resposta quan no hi ha coincidències i la incompatibilitat amb el resum. Requisits RF-17, RF-20 i RF-21. Escenaris GS-15 a GS-17 (assignatura). Depèn de la 3.1.
 - [ ] **3.3.** Implementar `list --keyword` i combinar els dos filtres mantenint l'ordre i el format del llistat. Requisits RF-18 a RF-21. Escenaris GS-15 i GS-17 (paraula clau). Depèn de la 3.2.
 - [ ] **3.4.** Implementar les proves de resum i filtres a `test/test_sprint_3.py`. Requisits RF-16 a RF-21. Escenaris GS-13 a GS-17. Depèn de la 3.3.
